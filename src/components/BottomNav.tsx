@@ -49,15 +49,6 @@ const BottomNav = ({ pageName }: BottomNavProps) => {
                     }}
                 />
                 <BottomNavigationAction
-                    value="Journals"
-                    label="日誌"
-                    icon={<BookIcon />}
-                    onClick={() => {
-                        navigate("/journals");
-                        window.scroll({ top: 0 });
-                    }}
-                />
-                <BottomNavigationAction
                     value="Actions"
                     label="活動"
                     icon={<DirectionsWalkIcon />}
@@ -72,6 +63,15 @@ const BottomNav = ({ pageName }: BottomNavProps) => {
                     icon={<TimerIcon />}
                     onClick={() => {
                         navigate("/aggregations/monthly");
+                        window.scroll({ top: 0 });
+                    }}
+                />
+                <BottomNavigationAction
+                    value="Journals"
+                    label="日誌"
+                    icon={<BookIcon />}
+                    onClick={() => {
+                        navigate("/journals");
                         window.scroll({ top: 0 });
                     }}
                 />
