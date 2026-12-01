@@ -82,6 +82,17 @@ const AmbitionsSection = () => {
                     <IconButton
                         size="small"
                         onClick={(event) => {
+                            setAmbitionsDisplayMode({
+                                ...ambitionsDisplayMode,
+                                archivedItems: ambitionsDisplayMode.archivedItems === "Show" ? "Hide" : "Show",
+                            });
+                        }}
+                    >
+                        {ambitionsDisplayMode.archivedItems === "Show" ? <VisibilityIcon /> : <VisibilityOffIcon />}
+                    </IconButton>
+                    <IconButton
+                        size="small"
+                        onClick={(event) => {
                             setMenuAnchor(event.currentTarget);
                         }}
                     >
@@ -103,31 +114,6 @@ const AmbitionsSection = () => {
                         <Typography variant="body2" textAlign="center" color="grey">
                             表示オプション
                         </Typography>
-                        <MenuItem
-                            onClick={() => {
-                                setAmbitionsDisplayMode({ ...ambitionsDisplayMode, archivedItems: "Hide" });
-                                setMenuAnchor(null);
-                            }}
-                            disabled={ambitionsDisplayMode.archivedItems === "Hide"}
-                        >
-                            <ListItemIcon>
-                                <VisibilityOffIcon />
-                            </ListItemIcon>
-                            <ListItemText>非表示のものは隠す</ListItemText>
-                        </MenuItem>
-                        <MenuItem
-                            onClick={() => {
-                                setAmbitionsDisplayMode({ ...ambitionsDisplayMode, archivedItems: "Show" });
-                                setMenuAnchor(null);
-                            }}
-                            disabled={ambitionsDisplayMode.archivedItems === "Show"}
-                        >
-                            <ListItemIcon>
-                                <VisibilityIcon />
-                            </ListItemIcon>
-                            <ListItemText>すべて表示する</ListItemText>
-                        </MenuItem>
-                        <Divider />
                         <MenuItem
                             onClick={() => {
                                 setAmbitionsDisplayMode({ ...ambitionsDisplayMode, item: "TitleOnly" });
