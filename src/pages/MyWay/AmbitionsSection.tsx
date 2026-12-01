@@ -1,6 +1,8 @@
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EjectIcon from "@mui/icons-material/Eject";
+import ExpandLessIcon from "@mui/icons-material/ExpandLess";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import InventoryIcon from "@mui/icons-material/Inventory";
 import MenuIcon from "@mui/icons-material/Menu";
 import NotesIcon from "@mui/icons-material/Notes";
@@ -153,6 +155,7 @@ const AmbitionItem = ({ ambition, displayMode }: { ambition: Ambition; displayMo
     const { archiveAmbition, unarchiveAmbition, deleteAmbition } = useAmbitionContext();
     const [openedDialog, setOpenedDialog] = useState<"Details" | "Archive" | "Unarchive" | "Delete" | "DoubleCheckDelete">();
     const { swipedLeft, swipedRight, cancelSwipe, HorizontalSwipeBox } = useHorizontalSwipe();
+    const [showAll, setShowAll] = useState(false);
 
     const getDialog = () => {
         switch (openedDialog) {
@@ -228,6 +231,11 @@ const AmbitionItem = ({ ambition, displayMode }: { ambition: Ambition; displayMo
                 );
         }
     };
+
+    useEffect(() => {
+        setShowAll(displayMode === "Full");
+    }, [displayMode]);
+
     return (
         <>
             <HorizontalSwipeBox distance={100}>
@@ -255,8 +263,20 @@ const AmbitionItem = ({ ambition, displayMode }: { ambition: Ambition; displayMo
                             <Typography variant="body1" sx={{ textShadow: "lightgrey 0.4px 0.4px 0.5px" }}>
                                 {ambition.name}
                             </Typography>
+                            {displayMode === "TitleOnly" && ambition.description !== null && (
+                                <IconButton
+                                    size="small"
+                                    sx={{ p: 0 }}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        setShowAll((prev) => !prev);
+                                    }}
+                                >
+                                    {showAll ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+                                </IconButton>
+                            )}
                         </Stack>
-                        {displayMode === "Full" && (
+                        {showAll && (
                             <Typography variant="body2" sx={{ whiteSpace: "pre-wrap", fontWeight: 100 }}>
                                 {ambition.description}
                             </Typography>
