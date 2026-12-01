@@ -1,9 +1,9 @@
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import PsychologyAltIcon from "@mui/icons-material/PsychologyAlt";
-import { Card, CardContent, Chip, Grid, Stack, Typography } from "@mui/material";
+import { Button, Card, CardContent, Chip, Grid, Stack, Typography } from "@mui/material";
 import { green } from "@mui/material/colors";
 import { format } from "date-fns";
-import { memo, useState } from "react";
+import { memo, useCallback, useEffect, useState } from "react";
 import useTagContext from "../../hooks/useTagContext";
 import type { Journal as JournalType } from "../../types/journal";
 import type { Tag } from "../../types/tag";
@@ -22,6 +22,8 @@ type DialogType = "View";
 
 const Journal = ({ journal, shouldShowDate = false, isFromJournals = false, itemDisplayMode = "Abbreviated" }: JournalProps) => {
     const [openedDialog, setOpenedDialog] = useState<DialogType>();
+    const [showAll, setShowAll] = useState(false);
+    const [smallEnough, setSmallEnough] = useState(false);
 
     const { getTagColor } = useTagContext();
 
@@ -49,6 +51,15 @@ const Journal = ({ journal, shouldShowDate = false, isFromJournals = false, item
         }
     };
 
+    const handleTextRender = useCallback((node: HTMLDivElement | null) => {
+        if (node === null) return;
+        setSmallEnough(node.scrollHeight <= 63);
+    }, []);
+
+    useEffect(() => {
+        setShowAll(itemDisplayMode === "Full");
+    }, [itemDisplayMode]);
+
     const getTagChips = (tags?: Tag[]) => {
         if (tags === undefined || tags.length === 0) return <></>;
         return (
@@ -66,7 +77,9 @@ const Journal = ({ journal, shouldShowDate = false, isFromJournals = false, item
                 return (
                     <>
                         {!shouldShowDate && !isFromJournals && <Typography fontSize="1.15rem">{format(journal.diary!.date, "yyyy-MM-dd E")}</Typography>}
-                        <div className={`journal-text${itemDisplayMode === "Abbreviated" ? " line-clamp" : ""}`}>{journal.diary!.text}</div>
+                        <div ref={handleTextRender} className={`journal-text${showAll ? "" : " line-clamp"}`}>
+                            {journal.diary!.text}
+                        </div>
                         {getTagChips(journal.diary?.tags)}
                     </>
                 );
@@ -76,7 +89,9 @@ const Journal = ({ journal, shouldShowDate = false, isFromJournals = false, item
                         <Typography fontSize="1.15rem">
                             {journal.reading_note!.title}({journal.reading_note!.page_number})
                         </Typography>
-                        <div className={`journal-text${itemDisplayMode === "Abbreviated" ? " line-clamp" : ""}`}>{journal.reading_note!.text}</div>
+                        <div ref={handleTextRender} className={`journal-text${showAll ? "" : " line-clamp"}`}>
+                            {journal.reading_note!.text}
+                        </div>
                         {getTagChips(journal.reading_note?.tags)}
                     </>
                 );
@@ -93,7 +108,9 @@ const Journal = ({ journal, shouldShowDate = false, isFromJournals = false, item
                                 →{journal.thinking_note!.answer}
                             </Typography>
                         )}
-                        <div className={`journal-text${itemDisplayMode === "Abbreviated" ? " line-clamp" : ""}`}>{journal.thinking_note!.thought}</div>
+                        <div ref={handleTextRender} className={`journal-text${showAll ? "" : " line-clamp"}`}>
+                            {journal.thinking_note!.thought}
+                        </div>
                         {getTagChips(journal.thinking_note?.tags)}
                     </>
                 );
@@ -134,6 +151,16 @@ const Journal = ({ journal, shouldShowDate = false, isFromJournals = false, item
                     <Typography textAlign="right" fontSize="0.7rem" mr={1} mb={1}>
                         {status === "resolved" && `解決：${format(new Date(journal.thinking_note!.resolved_at!), "yyyy年MM月dd日")}`}
                     </Typography>
+                )}
+                {!smallEnough && (
+                    <Button
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            setShowAll((prev) => !prev);
+                        }}
+                    >
+                        {showAll ? "省略する" : "全て表示する"}
+                    </Button>
                 )}
             </Card>
             {openedDialog && getDialog()}
