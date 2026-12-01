@@ -1,7 +1,7 @@
 import CircleIcon from "@mui/icons-material/Circle";
 import { blueGrey } from "@mui/material/colors";
 
-export type IconSize = "small" | "medium";
+export type IconSize = "mini" | "small" | "medium";
 
 interface CustomIconProps {
     size?: IconSize;
@@ -9,6 +9,8 @@ interface CustomIconProps {
 
 const getSize = (size: IconSize) => {
     switch (size) {
+        case "mini":
+            return { p: 0.2, fontSize: 14, mr: 0.25 };
         case "small":
             return { p: 0.2, fontSize: 18, mr: 0.5 };
         case "medium":

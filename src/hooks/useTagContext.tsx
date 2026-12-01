@@ -1,6 +1,7 @@
 import { blueGrey } from "@mui/material/colors";
 import { useCallback, useContext, useState } from "react";
 import { TagAPI } from "../apis/TagAPI";
+import { ActionIcon, AmbitionIcon, DirectionIcon } from "../components/CustomIcons";
 import { SetTagContext, TagContext } from "../contexts/tag-context";
 import type { Tag } from "../types/tag";
 import useGlobalErrorContext from "./useGlobalErrorContext";
@@ -45,6 +46,25 @@ const useTagContext = () => {
         }
     };
 
+    const getTagIcon = (tag: Tag, size?: "mini" | "small") => {
+        switch (tag.type) {
+            case "Ambition":
+                return <AmbitionIcon size={size ?? "small"} />;
+            case "Direction":
+                return <DirectionIcon size={size ?? "small"} />;
+            case "Action":
+                return <ActionIcon size={size ?? "small"} />;
+            case "Plain":
+                switch (size) {
+                    case "mini":
+                        return <div style={{ backgroundColor: getTagColor(tag), borderRadius: 100, height: "14px", width: "14px", marginRight: "2px" }} />;
+                    case "small":
+                    case undefined:
+                        return <div style={{ backgroundColor: getTagColor(tag), borderRadius: 100, height: "18px", width: "18px", marginRight: "4px" }} />;
+                }
+        }
+    };
+
     const createTag = async (name: string) => {
         await TagAPI.create(name)
             .then((_) => {
@@ -76,6 +96,7 @@ const useTagContext = () => {
         getTags,
         isGetTagsError,
         getTagColor,
+        getTagIcon,
         createTag,
         updateTag,
         deleteTag,

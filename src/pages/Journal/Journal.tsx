@@ -1,6 +1,8 @@
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import ExpandLessIcon from "@mui/icons-material/ExpandLess";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import PsychologyAltIcon from "@mui/icons-material/PsychologyAlt";
-import { Button, Card, CardContent, Chip, Grid, Stack, Typography } from "@mui/material";
+import { Box, Card, CardContent, Grid, IconButton, Stack, Typography } from "@mui/material";
 import { green } from "@mui/material/colors";
 import { format } from "date-fns";
 import { memo, useCallback, useEffect, useState } from "react";
@@ -25,7 +27,7 @@ const Journal = ({ journal, shouldShowDate = false, isFromJournals = false, item
     const [showAll, setShowAll] = useState(false);
     const [smallEnough, setSmallEnough] = useState(false);
 
-    const { getTagColor } = useTagContext();
+    const { getTagIcon } = useTagContext();
 
     const status = journal.kind !== "ThinkingNote" ? undefined : journal.thinking_note!.resolved_at === null ? "active" : "resolved";
 
@@ -60,27 +62,61 @@ const Journal = ({ journal, shouldShowDate = false, isFromJournals = false, item
         setShowAll(itemDisplayMode === "Full");
     }, [itemDisplayMode]);
 
-    const getTagChips = (tags?: Tag[]) => {
-        if (tags === undefined || tags.length === 0) return <></>;
+    const getTags = (tags?: Tag[]) => {
+        if (tags === undefined || tags.length === 0) return;
         return (
-            <Stack direction="row" mt={1} flexWrap="wrap" gap={0.5} justifyContent="flex-end">
+            <Stack direction="row" mt={1} flexWrap="wrap" gap={0.5} justifyContent="flex-start">
                 {tags.map((tag) => (
-                    <Chip key={tag.id} label={tag.name} sx={{ backgroundColor: getTagColor(tag) }} />
+                    <Stack key={tag.id} direction="row" alignItems="center">
+                        {getTagIcon(tag, "mini")}
+                        <Typography fontSize={14}>{tag.name}</Typography>
+                    </Stack>
                 ))}
             </Stack>
+        );
+    };
+
+    const getShowAllButton = () => {
+        return (
+            itemDisplayMode === "Abbreviated" &&
+            !smallEnough && (
+                <IconButton
+                    size="small"
+                    sx={{ py: 0 }}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        setShowAll((prev) => !prev);
+                    }}
+                >
+                    {showAll ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+                </IconButton>
+            )
         );
     };
 
     const getContent = () => {
         switch (journal.kind) {
             case "Diary":
-                return (
-                    <>
-                        {!shouldShowDate && !isFromJournals && <Typography fontSize="1.15rem">{format(journal.diary!.date, "yyyy-MM-dd E")}</Typography>}
+                return isFromJournals ? (
+                    <Box position="relative">
                         <div ref={handleTextRender} className={`journal-text${showAll ? "" : " line-clamp"}`}>
                             {journal.diary!.text}
                         </div>
-                        {getTagChips(journal.diary?.tags)}
+                        <Stack direction="row" justifyContent="center">
+                            {getShowAllButton()}
+                        </Stack>
+                        {getTags(journal.diary?.tags)}
+                    </Box>
+                ) : (
+                    <>
+                        {!shouldShowDate && <Typography fontSize="1.15rem">{format(journal.diary!.date, "yyyy-MM-dd E")}</Typography>}
+                        <div ref={handleTextRender} className={`journal-text${showAll ? "" : " line-clamp"}`}>
+                            {journal.diary!.text}
+                        </div>
+                        <Stack direction="row" justifyContent="center">
+                            {getShowAllButton()}
+                        </Stack>
+                        {getTags(journal.diary?.tags)}
                     </>
                 );
             case "ReadingNote":
@@ -92,7 +128,10 @@ const Journal = ({ journal, shouldShowDate = false, isFromJournals = false, item
                         <div ref={handleTextRender} className={`journal-text${showAll ? "" : " line-clamp"}`}>
                             {journal.reading_note!.text}
                         </div>
-                        {getTagChips(journal.reading_note?.tags)}
+                        <Stack direction="row" justifyContent="center">
+                            {getShowAllButton()}
+                        </Stack>
+                        {getTags(journal.reading_note?.tags)}
                     </>
                 );
             case "ThinkingNote":
@@ -101,7 +140,7 @@ const Journal = ({ journal, shouldShowDate = false, isFromJournals = false, item
                         {status === "active" && (
                             <PsychologyAltIcon sx={{ position: "absolute", top: 2, left: 2, color: "rgba(0, 0, 0, 0.54)", fontSize: "1.25rem" }} />
                         )}
-                        {status === "resolved" && <CheckCircleIcon sx={{ position: "absolute", top: 2, left: 2, color: green["A700"], fontSize: "1.25rem" }} />}
+                        {status === "resolved" && <CheckCircleIcon sx={{ position: "absolute", top: 2, left: 2, color: green.A700, fontSize: "1.25rem" }} />}
                         <Typography fontSize="1.15rem">{journal.thinking_note!.question}</Typography>
                         {journal.thinking_note!.answer && (
                             <Typography fontSize="1.15rem" ml={3}>
@@ -111,15 +150,18 @@ const Journal = ({ journal, shouldShowDate = false, isFromJournals = false, item
                         <div ref={handleTextRender} className={`journal-text${showAll ? "" : " line-clamp"}`}>
                             {journal.thinking_note!.thought}
                         </div>
-                        {getTagChips(journal.thinking_note?.tags)}
+                        <Stack direction="row" justifyContent="center">
+                            {getShowAllButton()}
+                        </Stack>
+                        {getTags(journal.thinking_note?.tags)}
                     </>
                 );
         }
     };
 
     const getJournalDate = () => {
-        if (journal.kind === "ThinkingNote" && status! === "active") return <></>;
-        if (!shouldShowDate) return <></>;
+        if (journal.kind === "ThinkingNote" && status! === "active") return;
+        if (!shouldShowDate) return;
         switch (journal.kind) {
             case "Diary":
                 return (
@@ -151,16 +193,6 @@ const Journal = ({ journal, shouldShowDate = false, isFromJournals = false, item
                     <Typography textAlign="right" fontSize="0.7rem" mr={1} mb={1}>
                         {status === "resolved" && `解決：${format(new Date(journal.thinking_note!.resolved_at!), "yyyy年MM月dd日")}`}
                     </Typography>
-                )}
-                {!smallEnough && (
-                    <Button
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            setShowAll((prev) => !prev);
-                        }}
-                    >
-                        {showAll ? "省略する" : "全て表示する"}
-                    </Button>
                 )}
             </Card>
             {openedDialog && getDialog()}

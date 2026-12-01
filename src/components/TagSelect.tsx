@@ -1,6 +1,5 @@
 import { Box, Chip, FormControl, InputLabel, MenuItem, Select, type SelectChangeEvent } from "@mui/material";
 import { type Dispatch, type SetStateAction, useEffect, useRef } from "react";
-import { ActionIcon, AmbitionIcon, DirectionIcon } from "../components/CustomIcons";
 import useTagContext from "../hooks/useTagContext";
 import type { Tag } from "../types/tag";
 
@@ -11,21 +10,8 @@ interface TagSelectProps {
 }
 
 const TagSelect = ({ tags, setTags, bubbleHeight }: TagSelectProps) => {
-    const { tags: tagsMaster, getTagColor } = useTagContext();
+    const { tags: tagsMaster, getTagColor, getTagIcon } = useTagContext();
     const ref = useRef<HTMLElement>(null);
-
-    const getTagIcon = (tag: Tag) => {
-        switch (tag.type) {
-            case "Ambition":
-                return <AmbitionIcon size="small" />;
-            case "Direction":
-                return <DirectionIcon size="small" />;
-            case "Action":
-                return <ActionIcon size="small" />;
-            case "Plain":
-                return <div style={{ backgroundColor: getTagColor(tag), borderRadius: 100, height: "18px", width: "18px", marginRight: "4px" }} />;
-        }
-    };
 
     useEffect(() => {
         if (bubbleHeight === undefined) return;
