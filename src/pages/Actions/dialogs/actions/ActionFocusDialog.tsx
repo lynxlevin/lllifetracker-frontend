@@ -1,4 +1,7 @@
-import { Button, Dialog, DialogContent, Divider, Stack, Typography } from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
+import RemoveIcon from "@mui/icons-material/Remove";
+import RestartAltIcon from "@mui/icons-material/RestartAlt";
+import { Button, Dialog, DialogActions, DialogContent, Divider, IconButton, Stack, Typography } from "@mui/material";
 import { addSeconds, subSeconds } from "date-fns";
 import { useCallback, useEffect, useState } from "react";
 import useActionTrackContext from "../../../../hooks/useActionTrackContext";
@@ -16,15 +19,19 @@ const ActionFocusDialog = ({ onClose, action, actionTrack }: ActionFocusDialogPr
     const [startedAt, setStartedAt] = useState<Date>();
     const { updateActionTrack } = useActionTrackContext();
 
-    const handleSubmit = () => {
-        if (actionTrack === undefined || startedAt === undefined) return;
-        if (new Date(actionTrack.started_at).getTime() === startedAt.getTime()) {
-            onClose();
-            return;
+    const handleClose = () => {
+        switch (action.track_type) {
+            case "Count":
+                return onClose();
+            case "TimeSpan":
+                if (actionTrack === undefined || startedAt === undefined) return onClose();
+                if (new Date(actionTrack.started_at).getTime() === startedAt.getTime()) {
+                    return onClose();
+                }
+                return updateActionTrack(actionTrack.id, startedAt, null, actionTrack.action_id)
+                    .then(onClose)
+                    .catch((_) => {});
         }
-        updateActionTrack(actionTrack.id, startedAt!, null, actionTrack.action_id)
-            .then(onClose)
-            .catch((_) => {});
     };
 
     const countTime = useCallback(() => {
@@ -52,7 +59,7 @@ const ActionFocusDialog = ({ onClose, action, actionTrack }: ActionFocusDialogPr
         return () => clearInterval(interval);
     }, [countTime]);
     return (
-        <Dialog open={true} onClose={onClose} fullWidth>
+        <Dialog open={true} onClose={handleClose} fullWidth>
             <DialogContent>
                 <Typography variant="body1" sx={{ textShadow: "lightgrey 0.4px 0.4px 0.5px", mb: 1, lineHeight: "1em" }}>
                     {action.name}
@@ -63,37 +70,39 @@ const ActionFocusDialog = ({ onClose, action, actionTrack }: ActionFocusDialogPr
                 {action?.track_type === "TimeSpan" && actionTrack !== undefined && (
                     <>
                         <Divider sx={{ mt: 2 }} />
-                        <Stack direction="row" alignItems="center" justifyContent="space-around" gap={1} mt={1}>
+                        <Stack direction="row" alignItems="center" justifyContent="center" gap={1} mt={1}>
                             <Typography fontSize={20}>{displayTime}</Typography>
-                            <Stack alignItems="center">
-                                <Typography>カウント調整</Typography>
-                                <Stack direction="row">
-                                    <Button
-                                        size="small"
-                                        onClick={() => setStartedAt(addSeconds(startedAt!, 10))}
-                                        disabled={startedAt === undefined}
-                                        sx={{ verticalAlign: "bottom", display: "block" }}
-                                    >
-                                        -10秒
-                                    </Button>
-                                    <Button
+                            <Stack direction="row">
+                                <Stack>
+                                    <IconButton
                                         size="small"
                                         onClick={() => setStartedAt(subSeconds(startedAt!, 10))}
                                         disabled={startedAt === undefined}
-                                        sx={{ verticalAlign: "bottom", display: "block" }}
+                                        sx={{ fontSize: "14px" }}
                                     >
-                                        +10秒
-                                    </Button>
+                                        <AddIcon sx={{ fontSize: "18px" }} />
+                                        10秒
+                                    </IconButton>
+                                    <IconButton
+                                        size="small"
+                                        onClick={() => setStartedAt(addSeconds(startedAt!, 10))}
+                                        disabled={startedAt === undefined}
+                                        sx={{ fontSize: "14px" }}
+                                    >
+                                        <RemoveIcon sx={{ fontSize: "18px" }} />
+                                        10秒
+                                    </IconButton>
                                 </Stack>
+                                <IconButton
+                                    size="small"
+                                    onClick={() => setStartedAt(new Date(actionTrack.started_at))}
+                                    disabled={startedAt === undefined}
+                                    sx={{ fontSize: "14px", ml: 2 }}
+                                >
+                                    <RestartAltIcon sx={{ fontSize: "18px" }} />
+                                    元に戻す
+                                </IconButton>
                             </Stack>
-                        </Stack>
-                        <Stack direction="row" justifyContent="space-between" mt={2}>
-                            <Button variant="outlined" onClick={onClose} sx={{ color: "primary.dark" }}>
-                                保存せず閉じる
-                            </Button>
-                            <Button variant="contained" onClick={handleSubmit} disabled={actionTrack === undefined || startedAt === undefined}>
-                                保存
-                            </Button>
                         </Stack>
                     </>
                 )}
