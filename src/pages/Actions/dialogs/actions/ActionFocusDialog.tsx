@@ -58,6 +58,13 @@ const ActionFocusDialog = ({ onClose, action, actionTrack }: ActionFocusDialogPr
         const interval = setInterval(() => setDisplayTime(countTime()), 50);
         return () => clearInterval(interval);
     }, [countTime]);
+    useEffect(() => {
+        document.addEventListener("visibilitychange", onClose);
+
+        return () => {
+            document.removeEventListener("visibilitychange", onClose);
+        };
+    }, [onClose]);
     return (
         <Dialog open={true} onClose={handleClose} fullWidth>
             <DialogContent>
