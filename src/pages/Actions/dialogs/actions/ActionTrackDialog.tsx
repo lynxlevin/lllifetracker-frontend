@@ -32,27 +32,27 @@ const ActionTrackDialog = ({ onClose, actionTrack }: ActionTrackDialogProps) => 
         return time;
     };
 
-    const zeroPad = (num: number) => {
-        return num.toString().padStart(2, "0");
-    };
-
-    const countTime = useCallback((startedAt: Date | null, endedAt: Date | null) => {
+    const countTime = useCallback(() => {
         if (startedAt === null) return "";
         const end = endedAt ?? new Date();
         const isPlus = startedAt <= end;
         const duration = (isPlus ? end.getTime() - startedAt.getTime() : startedAt.getTime() - end.getTime()) / 1000;
         const hours = Math.floor(duration / 3600);
-        const minutes = Math.floor((duration % 3600) / 60);
-        const seconds = Math.floor((duration % 3600) % 60);
-        return `${isPlus ? "" : "-"}${hours}:${zeroPad(minutes)}:${zeroPad(seconds)}`;
-    }, []);
+        const minutes = Math.floor((duration % 3600) / 60)
+            .toString()
+            .padStart(2, "0");
+        const seconds = Math.floor((duration % 3600) % 60)
+            .toString()
+            .padStart(2, "0");
+        return `${isPlus ? "" : "-"}${hours}:${minutes}:${seconds}`;
+    }, [endedAt, startedAt]);
 
     const action = actions?.find((item) => item.id === actionTrack.action_id);
 
     useEffect(() => {
-        const interval = setInterval(() => setDisplayTime(countTime(startedAt, endedAt)), 250);
+        const interval = setInterval(() => setDisplayTime(countTime()), 250);
         return () => clearInterval(interval);
-    }, [countTime, endedAt, startedAt]);
+    }, [countTime]);
 
     const handleSubmit = () => {
         updateActionTrack(actionTrack.id, startedAt!, endedAt, actionTrack.action_id)

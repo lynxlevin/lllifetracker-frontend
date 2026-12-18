@@ -82,7 +82,7 @@ const ActionTrackButton = ({ action, columns, signalOpenedDialog }: ActionTrackB
             case "Details":
                 return <ActionDialog action={action} onClose={() => setOpenedDialog(undefined)} />;
             case "Focus":
-                return <ActionFocusDialog action={action} onClose={() => setOpenedDialog(undefined)} />;
+                return <ActionFocusDialog action={action} onClose={() => setOpenedDialog(undefined)} actionTrack={activeActionTrack} />;
         }
     };
 
