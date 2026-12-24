@@ -201,7 +201,7 @@ const DirectionItem = ({
     const { archiveDirection, unarchiveDirection, deleteDirection } = useDirectionContext();
     const { categoryMap } = useDirectionCategoryContext();
     const { swipedLeft, swipedRight, cancelSwipe, HorizontalSwipeBox } = useHorizontalSwipe();
-    const [openedDialog, setOpenedDialog] = useState<"Details" | "Create" | "Archive" | "Unarchive" | "Delete" | "DoubleCheckDelete">();
+    const [openedDialog, setOpenedDialog] = useState<"Details" | "Create" | "Delete" | "DoubleCheckDelete">();
     const [showAll, setShowAll] = useState(false);
 
     const category = categoryMap.get(direction.category_id);
@@ -215,40 +215,6 @@ const DirectionItem = ({
                 return <DirectionDetails direction={direction} onClose={closeDialog} />;
             case "Create":
                 return <DirectionDialog onClose={closeDialog} categoryId={category?.id} />;
-            case "Archive":
-                return (
-                    <ConfirmationDialog
-                        onClose={closeDialog}
-                        handleSubmit={() => {
-                            archiveDirection(direction.id)
-                                .then((_) => {
-                                    cancelSwipe();
-                                    closeDialog();
-                                })
-                                .catch((_) => {});
-                        }}
-                        title="指針：非表示にする"
-                        message={`「${direction.name}」を非表示にします。`}
-                        actionName="非表示にする"
-                    />
-                );
-            case "Unarchive":
-                return (
-                    <ConfirmationDialog
-                        onClose={closeDialog}
-                        handleSubmit={() => {
-                            unarchiveDirection(direction.id)
-                                .then((_) => {
-                                    cancelSwipe();
-                                    closeDialog();
-                                })
-                                .catch((_) => {});
-                        }}
-                        title="指針：見えるようにする"
-                        message={`「${direction.name}」を見えるようにします。`}
-                        actionName="見えるようにする"
-                    />
-                );
             case "Delete":
                 return (
                     <ConfirmationDialog
@@ -307,11 +273,23 @@ const DirectionItem = ({
                         {swipedRight && (
                             <Grow in={swipedRight}>
                                 {direction.archived ? (
-                                    <IconButton onClick={() => setOpenedDialog("Unarchive")}>
+                                    <IconButton
+                                        onClick={() =>
+                                            unarchiveDirection(direction.id)
+                                                .then((_) => cancelSwipe())
+                                                .catch((_) => {})
+                                        }
+                                    >
                                         <EjectIcon />
                                     </IconButton>
                                 ) : (
-                                    <IconButton onClick={() => setOpenedDialog("Archive")}>
+                                    <IconButton
+                                        onClick={() =>
+                                            archiveDirection(direction.id)
+                                                .then((_) => cancelSwipe())
+                                                .catch((_) => {})
+                                        }
+                                    >
                                         <InventoryIcon />
                                     </IconButton>
                                 )}

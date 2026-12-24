@@ -153,7 +153,7 @@ const AmbitionsSection = () => {
 
 const AmbitionItem = ({ ambition, displayMode }: { ambition: Ambition; displayMode: DisplayMode }) => {
     const { archiveAmbition, unarchiveAmbition, deleteAmbition } = useAmbitionContext();
-    const [openedDialog, setOpenedDialog] = useState<"Details" | "Archive" | "Unarchive" | "Delete" | "DoubleCheckDelete">();
+    const [openedDialog, setOpenedDialog] = useState<"Details" | "Delete" | "DoubleCheckDelete">();
     const { swipedLeft, swipedRight, cancelSwipe, HorizontalSwipeBox } = useHorizontalSwipe();
     const [showAll, setShowAll] = useState(false);
 
@@ -161,44 +161,6 @@ const AmbitionItem = ({ ambition, displayMode }: { ambition: Ambition; displayMo
         switch (openedDialog) {
             case "Details":
                 return <AmbitionDetails ambition={ambition} onClose={() => setOpenedDialog(undefined)} />;
-            case "Archive":
-                return (
-                    <ConfirmationDialog
-                        onClose={() => {
-                            setOpenedDialog(undefined);
-                        }}
-                        handleSubmit={() =>
-                            archiveAmbition(ambition.id)
-                                .then((_) => {
-                                    cancelSwipe();
-                                    setOpenedDialog(undefined);
-                                })
-                                .catch((_) => {})
-                        }
-                        title="大望：非表示にする"
-                        message={`「${ambition.name}」を非表示にします。`}
-                        actionName="非表示にする"
-                    />
-                );
-            case "Unarchive":
-                return (
-                    <ConfirmationDialog
-                        onClose={() => {
-                            setOpenedDialog(undefined);
-                        }}
-                        handleSubmit={() =>
-                            unarchiveAmbition(ambition.id)
-                                .then((_) => {
-                                    cancelSwipe();
-                                    setOpenedDialog(undefined);
-                                })
-                                .catch((_) => {})
-                        }
-                        title="大望：見えるようにする"
-                        message={`「${ambition.name}」を見えるようにします。`}
-                        actionName="見えるようにする"
-                    />
-                );
             case "Delete":
                 return (
                     <ConfirmationDialog
@@ -244,11 +206,23 @@ const AmbitionItem = ({ ambition, displayMode }: { ambition: Ambition; displayMo
                         {swipedRight && (
                             <Grow in={swipedRight}>
                                 {ambition.archived ? (
-                                    <IconButton onClick={() => setOpenedDialog("Unarchive")}>
+                                    <IconButton
+                                        onClick={() =>
+                                            unarchiveAmbition(ambition.id)
+                                                .then((_) => cancelSwipe())
+                                                .catch((_) => {})
+                                        }
+                                    >
                                         <EjectIcon />
                                     </IconButton>
                                 ) : (
-                                    <IconButton onClick={() => setOpenedDialog("Archive")}>
+                                    <IconButton
+                                        onClick={() =>
+                                            archiveAmbition(ambition.id)
+                                                .then((_) => cancelSwipe())
+                                                .catch((_) => {})
+                                        }
+                                    >
                                         <InventoryIcon />
                                     </IconButton>
                                 )}
