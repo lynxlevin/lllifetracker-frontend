@@ -23,7 +23,7 @@ const useJournalContext = () => {
         setIsLoading(true);
         const params = paramsProp === undefined ? searchParams : paramsProp;
         if (params.status === "Default") {
-            JournalAPI.list({})
+            JournalAPI.list()
                 .then((res) => {
                     setJournalContext.setJournalList(res.data);
                 })
