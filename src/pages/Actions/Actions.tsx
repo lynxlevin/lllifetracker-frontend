@@ -84,16 +84,9 @@ const Actions = () => {
         return filteredActions.map((action) => {
             const isLoadingMiles = milesForTheDay === undefined;
             const mile = !isLoadingMiles && action.id in milesForTheDay ? milesForTheDay[action.id] : 0;
-            const remainingMiles =
-                action.goal === null
-                    ? null
-                    : action.track_type === "TimeSpan"
-                      ? Math.ceil((action.goal.duration_seconds - mile) / 60)
-                      : action.goal.count - mile;
 
             return {
                 mile,
-                remainingMiles,
                 isLoadingMiles,
                 ...action,
             };

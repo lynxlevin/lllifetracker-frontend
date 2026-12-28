@@ -36,20 +36,7 @@ export interface Action {
     updated_at: string;
 }
 
-export interface ActionGoal {
-    id: string;
-    from_date: string;
-    to_date: string;
-    duration_seconds: number;
-    count: number;
-}
-
-export interface ActionWithGoal extends Action {
-    goal: ActionGoal | null;
-}
-
-export interface ActionFull extends ActionWithGoal {
+export interface ActionFull extends Action {
     mile: number;
-    remainingMiles: number | null;
     isLoadingMiles: boolean;
 }

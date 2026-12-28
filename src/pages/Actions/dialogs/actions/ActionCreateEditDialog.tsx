@@ -35,11 +35,11 @@ import {
 import { useState } from "react";
 import DialogWithAppBar from "../../../../components/DialogWithAppBar";
 import useActionContext from "../../../../hooks/useActionContext";
-import type { ActionTrackType, ActionWithGoal } from "../../../../types/my_way";
+import type { Action, ActionTrackType } from "../../../../types/my_way";
 
 interface ActionCreateEditDialogProps {
     onClose: () => void;
-    action?: ActionWithGoal;
+    action?: Action;
 }
 
 const COLOR_LIST = [

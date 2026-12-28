@@ -17,19 +17,18 @@ import useActionContext from "../../../../hooks/useActionContext";
 import useJournalContext from "../../../../hooks/useJournalContext";
 import useTagContext from "../../../../hooks/useTagContext";
 import type { JournalSearchParams } from "../../../../types/journal";
-import type { ActionTrackType, ActionWithGoal } from "../../../../types/my_way";
+import type { Action, ActionTrackType } from "../../../../types/my_way";
 import JournalCreateDialog from "../../../Journal/Dialogs/JournalCreateDialog";
 import Journal from "../../../Journal/Journal";
 import ActionCreateEditDialog from "./ActionCreateEditDialog";
-import ActionGoalDialog from "./ActionGoalDialog";
 
 interface ActionDialogProps {
     onClose: () => void;
-    action: ActionWithGoal;
+    action: Action;
 }
 
 type TabName = "details" | "journals" | "settings";
-type DialogType = "Edit" | "ConvertTrackType" | "Archive" | "Unarchive" | "Delete" | "DoubleCheckDelete" | "Goal" | "CreateJournal";
+type DialogType = "Edit" | "ConvertTrackType" | "Archive" | "Unarchive" | "Delete" | "DoubleCheckDelete" | "CreateJournal";
 
 const ActionDialog = ({ onClose, action }: ActionDialogProps) => {
     const [selectedTab, setSelectedTab] = useState<TabName>("details");
@@ -51,11 +50,6 @@ const ActionDialog = ({ onClose, action }: ActionDialogProps) => {
             case "Count":
                 return "回数";
         }
-    };
-
-    const getGoalDisplay = () => {
-        if (!action.goal) return "なし";
-        return action.track_type === "TimeSpan" ? `${action.goal.duration_seconds / 60} 分` : `${action.goal.count} 回`;
     };
 
     const closeDialog = () => {
@@ -118,8 +112,6 @@ const ActionDialog = ({ onClose, action }: ActionDialogProps) => {
                         actionName="見えるようにする"
                     />
                 );
-            case "Goal":
-                return <ActionGoalDialog action={action} onClose={closeDialog} />;
             case "CreateJournal":
                 return (
                     <JournalCreateDialog
@@ -239,12 +231,6 @@ const ActionDialog = ({ onClose, action }: ActionDialogProps) => {
                                         </>
                                     )}
                                 </Button>
-                            </Stack>
-                            <Stack direction="row" alignItems="center" mt={1.5}>
-                                <Typography>1日の目標：{getGoalDisplay()}</Typography>
-                                <IconButton size="small" onClick={() => setOpenedDialog("Goal")} color="primary">
-                                    <EditIcon />
-                                </IconButton>
                             </Stack>
                             {action.archived ? (
                                 <Button size="small" onClick={() => setOpenedDialog("Unarchive")} sx={{ mt: 1.5 }}>

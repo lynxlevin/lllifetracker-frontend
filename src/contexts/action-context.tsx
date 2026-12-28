@@ -1,12 +1,12 @@
 import { createContext, type ReactNode, useState } from "react";
-import type { ActionWithGoal } from "../types/my_way";
+import type { Action } from "../types/my_way";
 
 interface ActionContextType {
-    actionList: ActionWithGoal[] | undefined;
+    actionList: Action[] | undefined;
 }
 
 interface SetActionContextType {
-    setActionList: React.Dispatch<React.SetStateAction<ActionWithGoal[] | undefined>>;
+    setActionList: React.Dispatch<React.SetStateAction<Action[] | undefined>>;
 }
 
 export const ActionContext = createContext<ActionContextType>({
@@ -18,7 +18,7 @@ export const SetActionContext = createContext<SetActionContextType>({
 });
 
 export const ActionProvider = ({ children }: { children: ReactNode }) => {
-    const [actionList, setActionList] = useState<ActionWithGoal[]>();
+    const [actionList, setActionList] = useState<Action[]>();
 
     return (
         <ActionContext.Provider value={{ actionList }}>
