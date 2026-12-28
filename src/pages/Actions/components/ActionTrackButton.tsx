@@ -111,15 +111,6 @@ const ActionTrackButton = ({ action, columns, signalOpenedDialog }: ActionTrackB
                                 <Typography fontSize="0.8rem" pl="2px" fontWeight={100}>
                                     {getDisplayValue()}
                                 </Typography>
-                                {action.remainingMiles !== null && !action.isLoadingMiles && (
-                                    <Typography fontSize="0.6rem" fontWeight={100}>
-                                        {action.remainingMiles <= 0
-                                            ? "達成🎉"
-                                            : action.track_type === "TimeSpan"
-                                              ? `あと${action.remainingMiles}分`
-                                              : `あと${action.remainingMiles}回`}
-                                    </Typography>
-                                )}
                             </Stack>
                         </Stack>
                     </Stack>

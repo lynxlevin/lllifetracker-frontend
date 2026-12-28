@@ -1,6 +1,5 @@
 import { useCallback, useContext, useState } from "react";
 import { ActionAPI } from "../apis/ActionAPI";
-import { ActionGoalAPI, type ActionGoalCreateProps } from "../apis/ActionGoalAPI";
 import { ActionContext, SetActionContext } from "../contexts/action-context";
 import type { ActionTrackType } from "../types/my_way";
 import useActionTrackContext from "./useActionTrackContext";
@@ -43,7 +42,7 @@ const useActionContext = () => {
         await ActionAPI.create({ name, discipline, memo, color, track_type: trackType })
             .then((res) => {
                 setActionContext.setActionList((prev) => {
-                    return [...(prev ?? []), { ...res.data, goal: null }];
+                    return [...(prev ?? []), { ...res.data }];
                 });
                 getTags();
             })
@@ -96,22 +95,6 @@ const useActionContext = () => {
         await ActionAPI.bulk_update_ordering(ordering).catch(handleAPIErrorThrowing);
     };
 
-    const setActionGoal = async (props: ActionGoalCreateProps) => {
-        await ActionGoalAPI.create(props)
-            .then((_) => {
-                getActions();
-            })
-            .catch(handleAPIErrorThrowing);
-    };
-
-    const removeActionGoal = async (actionId: string) => {
-        await ActionGoalAPI.delete(actionId)
-            .then((_) => {
-                getActions();
-            })
-            .catch(handleAPIErrorThrowing);
-    };
-
     return {
         isLoading,
         actions,
@@ -127,8 +110,6 @@ const useActionContext = () => {
         archiveAction,
         unarchiveAction,
         bulkUpdateActionOrdering,
-        setActionGoal,
-        removeActionGoal,
     };
 };
 
