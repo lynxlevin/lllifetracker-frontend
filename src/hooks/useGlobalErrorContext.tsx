@@ -16,11 +16,11 @@ const useGlobalErrorContext = () => {
         setGlobalErrorContext.setErrors((prev) => [...prev, error]);
     };
 
-    const removeGlobalErrors = (error: GlobalError) => {
+    const removeGlobalErrors = (error: { message?: string; componentName: string | null; methodName: string }) => {
         setGlobalErrorContext.setErrors((prev) =>
             [...prev].filter((e) => {
                 let isSame = true;
-                isSame = isSame && e.message === error.message;
+                if (error.message !== undefined) isSame = isSame && e.message === error.message;
                 isSame = isSame && e.componentName === error.componentName;
                 isSame = isSame && e.methodName === error.methodName;
                 return !isSame;
