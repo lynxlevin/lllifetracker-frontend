@@ -36,6 +36,7 @@ const AppRouter = () => {
     }, [supportedVersion, handleAPIError]);
     // biome-ignore lint/correctness/useExhaustiveDependencies: <pushGlobalError|removeGlobalErrors: to avoid infinite loop>
     useEffect(() => {
+        // NOTE: PWAのキャッシュ管理がうまくいくならこの機能は不要。2026時点ではPWAにしたときのバージョンが残っていたりするのでこの機構が必要
         if (supportedVersion === undefined) return;
         const clientVersion = import.meta.env.VITE_VERSION;
         const errorBase = {
