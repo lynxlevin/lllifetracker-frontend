@@ -7,7 +7,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import EjectIcon from "@mui/icons-material/Eject";
 import InsightsIcon from "@mui/icons-material/Insights";
 import InventoryIcon from "@mui/icons-material/Inventory";
-import { Button, Divider, Grid, IconButton, Paper, Stack, Tab, Tabs, Typography } from "@mui/material";
+import { Button, Divider, Grid, Paper, Stack, Tab, Tabs, Typography } from "@mui/material";
 import { format } from "date-fns";
 import { useEffect, useMemo, useState } from "react";
 import AbsoluteButton from "../../../../components/AbsoluteButton";
@@ -16,7 +16,7 @@ import DialogWithAppBar from "../../../../components/DialogWithAppBar";
 import useActionContext from "../../../../hooks/useActionContext";
 import useJournalContext from "../../../../hooks/useJournalContext";
 import useTagContext from "../../../../hooks/useTagContext";
-import type { JournalSearchParams } from "../../../../types/journal";
+import type { JournalSearchParams, Journal as JournalType } from "../../../../types/journal";
 import type { Action, ActionTrackType } from "../../../../types/my_way";
 import JournalCreateDialog from "../../../Journal/Dialogs/JournalCreateDialog";
 import Journal from "../../../Journal/Journal";
@@ -33,10 +33,11 @@ type DialogType = "Edit" | "ConvertTrackType" | "Archive" | "Unarchive" | "Delet
 const ActionDialog = ({ onClose, action }: ActionDialogProps) => {
     const [selectedTab, setSelectedTab] = useState<TabName>("details");
     const [openedDialog, setOpenedDialog] = useState<DialogType>();
+    const [journals, setJournals] = useState<JournalType[]>();
 
     const { archiveAction, unarchiveAction, deleteAction, convertActionTrackType } = useActionContext();
+    const { searchJournals, isSearchJournalsError, isJournalStale, isLoading: isLoadingJournals } = useJournalContext();
     const { tags: tagsMaster, getTags, isGetTagsError, isLoading: isLoadingTags } = useTagContext();
-    const { journals, setSearchParams, getJournals, isGetJournalsError } = useJournalContext();
 
     const tags = useMemo(() => {
         if (tagsMaster === undefined) return [];
@@ -259,14 +260,14 @@ const ActionDialog = ({ onClose, action }: ActionDialogProps) => {
         if (tagsMaster !== undefined || isLoadingTags) return;
         getTags();
     }, [tagsMaster, isGetTagsError]);
-    // biome-ignore lint/correctness/useExhaustiveDependencies: <>
     useEffect(() => {
-        if (isGetJournalsError()) return;
-        if (tags.length === 0) return;
-        const params: JournalSearchParams = { text: undefined, tags, status: "MyWay" };
-        setSearchParams(params);
-        getJournals(params);
-    }, [action, tagsMaster, isGetJournalsError]);
+        if (journals !== undefined && !isJournalStale) return;
+        if (tags.length === 0 || isLoadingJournals || isSearchJournalsError()) return;
+        const params: JournalSearchParams = { text: undefined, tags };
+        searchJournals(params)
+            .then((journals) => setJournals(journals))
+            .catch((_) => {});
+    }, [tags, isLoadingJournals, isSearchJournalsError, journals, isJournalStale, searchJournals]);
     return (
         <DialogWithAppBar
             onClose={onClose}

@@ -11,7 +11,7 @@ import { JournalIcon } from "../../components/CustomIcons";
 import useJournalContext from "../../hooks/useJournalContext";
 import useLocalStorage from "../../hooks/useLocalStorage";
 import useTagContext from "../../hooks/useTagContext";
-import { JOURNAL_SEARCH_PARAMS_DEFAULT, type JournalKind } from "../../types/journal";
+import type { JournalKind, JournalSearchParams, Journal as JournalType } from "../../types/journal";
 import JournalCreateDialog from "./Dialogs/JournalCreateDialog";
 import JournalSearchDialog from "./Dialogs/JournalSearchDialog";
 import Journal from "./Journal";
@@ -22,9 +22,11 @@ const Journals = () => {
     const [openedDialog, setOpenedDialog] = useState<DialogType>();
     const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
     const [journalKindFilter, setJournalKindFilter] = useState<JournalKind[]>(["Diary", "ThinkingNote", "ReadingNote"]);
+    const [searchParams, setSearchParams] = useState<JournalSearchParams>();
+    const [journals, setJournals] = useState<JournalType[]>();
     const { journalsDisplayMode, setJournalsDisplayMode } = useLocalStorage();
 
-    const { isLoading: isLoadingJournal, getJournals, isGetJournalsError, journals, searchParams, setSearchParams } = useJournalContext();
+    const { isLoading: isLoadingJournal, listJournals, isListJournalsError, isJournalStale, searchJournals, isSearchJournalsError } = useJournalContext();
     const { isLoading: isLoadingTag, getTags, isGetTagsError, tags } = useTagContext();
 
     const getDialog = () => {
@@ -37,6 +39,8 @@ const Journals = () => {
                         onClose={() => setOpenedDialog(undefined)}
                         journalKindFilter={journalKindFilter}
                         setJournalKindFilter={setJournalKindFilter}
+                        searchParams={searchParams}
+                        setSearchParams={setSearchParams}
                     />
                 );
         }
@@ -66,14 +70,20 @@ const Journals = () => {
         });
     };
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: <>
     useEffect(() => {
-        if (isLoadingJournal) return;
-        if (isGetJournalsError()) return;
-        if (journals !== undefined && ["Default", "Search"].includes(searchParams.status)) return;
-        setSearchParams(JOURNAL_SEARCH_PARAMS_DEFAULT);
-        getJournals(JOURNAL_SEARCH_PARAMS_DEFAULT);
-    }, [journals, isGetJournalsError]);
+        if (journals !== undefined && !isJournalStale) return;
+        if (isLoadingJournal || isListJournalsError() || isSearchJournalsError()) return;
+        if (openedDialog !== undefined) return;
+        if (searchParams === undefined) {
+            listJournals()
+                .then((journals) => setJournals(journals))
+                .catch((_) => {});
+        } else {
+            searchJournals(searchParams)
+                .then((journals) => setJournals(journals))
+                .catch((_) => {});
+        }
+    }, [journals, isJournalStale, isLoadingJournal, isListJournalsError, isSearchJournalsError, openedDialog, listJournals, searchJournals, searchParams]);
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: <>
     useEffect(() => {
@@ -96,7 +106,7 @@ const Journals = () => {
                             setOpenedDialog("Search");
                         }}
                     >
-                        <Badge invisible={searchParams.status === "Default" && journalKindFilter.length === 3} variant="dot" color="primary" overlap="circular">
+                        <Badge invisible={searchParams === undefined && journalKindFilter.length === 3} variant="dot" color="primary" overlap="circular">
                             <SearchIcon />
                         </Badge>
                     </IconButton>

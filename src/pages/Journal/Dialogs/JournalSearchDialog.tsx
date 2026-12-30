@@ -1,25 +1,36 @@
 import { Button, Dialog, DialogActions, DialogContent, FormControlLabel, Stack, Switch, TextField } from "@mui/material";
+import type { Dispatch, SetStateAction } from "react";
 import TagSelect from "../../../components/TagSelect";
 import useJournalContext from "../../../hooks/useJournalContext";
-import { JOURNAL_SEARCH_PARAMS_DEFAULT, type JournalKind } from "../../../types/journal";
+import type { JournalKind, JournalSearchParams } from "../../../types/journal";
 import type { Tag } from "../../../types/tag";
 
 interface JournalSearchDialogProps {
     onClose: () => void;
     journalKindFilter: JournalKind[];
-    setJournalKindFilter: React.Dispatch<React.SetStateAction<JournalKind[]>>;
+    setJournalKindFilter: Dispatch<SetStateAction<JournalKind[]>>;
+    searchParams?: JournalSearchParams;
+    setSearchParams: Dispatch<SetStateAction<JournalSearchParams | undefined>>;
 }
 
-const JournalSearchDialog = ({ onClose, journalKindFilter, setJournalKindFilter }: JournalSearchDialogProps) => {
-    const { searchParams, setSearchParams, getJournals } = useJournalContext();
+const JournalSearchDialog = ({ onClose: onCloseProp, journalKindFilter, setJournalKindFilter, searchParams, setSearchParams }: JournalSearchDialogProps) => {
+    const { setIsJournalStale } = useJournalContext();
 
     const clearParams = () => {
-        setSearchParams(JOURNAL_SEARCH_PARAMS_DEFAULT);
+        setSearchParams(undefined);
+        setIsJournalStale(true);
         setJournalKindFilter(["Diary", "ThinkingNote", "ReadingNote"]);
     };
 
+    const onClose = () => {
+        console.log(searchParams);
+        if ((searchParams?.text === undefined || searchParams.text.length === 0) && (searchParams?.tags === undefined || searchParams.tags.length === 0))
+            setSearchParams(undefined);
+        onCloseProp();
+    };
+
     const submit = () => {
-        getJournals();
+        setIsJournalStale(true);
         onClose();
     };
 
@@ -56,13 +67,12 @@ const JournalSearchDialog = ({ onClose, journalKindFilter, setJournalKindFilter 
                         control={<Switch checked={journalKindFilter.includes("ReadingNote")} onChange={handleReadingNoteSwitch} />}
                     />
                     <TextField
-                        value={searchParams.text ?? ""}
+                        value={searchParams?.text ?? ""}
                         onChange={(event) => {
                             const value = event.target.value;
                             const text = value.length === 0 ? undefined : value;
                             setSearchParams((prev) => {
-                                const status = text === undefined && prev.tags.length === 0 ? "Default" : "Search";
-                                return { text, tags: prev.tags, status };
+                                return { text, tags: prev?.tags ?? [] };
                             });
                         }}
                         label="内容"
@@ -70,11 +80,10 @@ const JournalSearchDialog = ({ onClose, journalKindFilter, setJournalKindFilter 
                         sx={{ mb: 1 }}
                     />
                     <TagSelect
-                        tags={searchParams.tags}
+                        tags={searchParams?.tags ?? []}
                         setTags={(tags: Tag[]) => {
                             setSearchParams((prev) => {
-                                const status = prev.text === undefined && tags.length === 0 ? "Default" : "Search";
-                                return { text: prev.text, tags, status };
+                                return { text: prev?.text, tags };
                             });
                         }}
                     />

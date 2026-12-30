@@ -40,8 +40,8 @@ const useGlobalErrorContext = () => {
         pushGlobalError({ message, componentName: null, methodName: methodName ?? "APICall", autoHideDurationMS: 7000 });
     };
 
-    const handleAPIErrorThrowing = (error: AxiosError<{ error?: string }, any>) => {
-        handleAPIError(error);
+    const handleAPIErrorThrowing = (error: AxiosError<{ error?: string }, any>, methodName?: string) => {
+        handleAPIError(error, methodName);
         throw error;
     };
 

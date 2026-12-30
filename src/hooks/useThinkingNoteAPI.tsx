@@ -6,22 +6,18 @@ import useJournalContext from "./useJournalContext";
 export type ThinkingNoteStatus = "active" | "resolved";
 
 const useThinkingNoteAPI = () => {
-    const { getJournals } = useJournalContext();
+    const { setIsJournalStale } = useJournalContext();
     const { handleAPIErrorThrowing } = useGlobalErrorContext();
 
     const createThinkingNote = async (params: ThinkingNoteProps) => {
         await ThinkingNoteAPI.create(params)
-            .then((_) => {
-                getJournals();
-            })
+            .then((_) => setIsJournalStale(true))
             .catch(handleAPIErrorThrowing);
     };
 
     const updateActiveThinkingNote = async (id: string, params: ThinkingNoteUpdateProps) => {
         await ThinkingNoteAPI.update(id, params)
-            .then((_) => {
-                getJournals();
-            })
+            .then((_) => setIsJournalStale(true))
             .catch(handleAPIErrorThrowing);
     };
 
@@ -33,9 +29,7 @@ const useThinkingNoteAPI = () => {
             tag_ids: thinkingNote.tags.map((tag) => tag.id),
             resolved_at: new Date().toISOString(),
         })
-            .then((_) => {
-                getJournals();
-            })
+            .then((_) => setIsJournalStale(true))
             .catch(handleAPIErrorThrowing);
     };
 
@@ -47,17 +41,13 @@ const useThinkingNoteAPI = () => {
             tag_ids: thinkingNote.tags.map((tag) => tag.id),
             resolved_at: null,
         })
-            .then((_) => {
-                getJournals();
-            })
+            .then((_) => setIsJournalStale(true))
             .catch(handleAPIErrorThrowing);
     };
 
     const deleteThinkingNote = async (thinkingNote: ThinkingNote) => {
         await ThinkingNoteAPI.delete(thinkingNote.id)
-            .then((_) => {
-                getJournals();
-            })
+            .then((_) => setIsJournalStale(true))
             .catch(handleAPIErrorThrowing);
     };
 
