@@ -13,9 +13,12 @@ const useJournalContext = () => {
     const isJournalStale = journalContext.isJournalStale;
     const setIsJournalStale = journalContext.setIsJournalStale;
 
-    const listJournals = async () => {
+    const listJournals = async (year: number) => {
         setIsLoading(true);
-        return await JournalAPI.list()
+        return await JournalAPI.list({
+            dateGte: new Date(year, 0, 1, 0, 0, 0, 0),
+            dateLte: new Date(year, 11, 31, 23, 59, 59, 999),
+        })
             .then((res) => {
                 setIsJournalStale(false);
                 return res.data;

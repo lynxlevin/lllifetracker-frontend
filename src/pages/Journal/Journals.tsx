@@ -3,7 +3,7 @@ import MenuIcon from "@mui/icons-material/Menu";
 import NotesIcon from "@mui/icons-material/Notes";
 import SearchIcon from "@mui/icons-material/Search";
 import ShortTextIcon from "@mui/icons-material/ShortText";
-import { Badge, Box, Grid, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Stack, Typography } from "@mui/material";
+import { Badge, Box, Grid, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Stack, Tab, Tabs, Typography } from "@mui/material";
 import { format } from "date-fns";
 import { useEffect, useMemo, useState } from "react";
 import BasePage from "../../components/BasePage";
@@ -23,11 +23,22 @@ const Journals = () => {
     const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
     const [journalKindFilter, setJournalKindFilter] = useState<JournalKind[]>(["Diary", "ThinkingNote", "ReadingNote"]);
     const [searchParams, setSearchParams] = useState<JournalSearchParams>();
+    const [selectedYear, setSelectedYear] = useState<number>(2027);
     const [journals, setJournals] = useState<JournalType[]>();
     const { journalsDisplayMode, setJournalsDisplayMode } = useLocalStorage();
 
-    const { isLoading: isLoadingJournal, listJournals, isListJournalsError, isJournalStale, searchJournals, isSearchJournalsError } = useJournalContext();
+    const {
+        isLoading: isLoadingJournal,
+        listJournals,
+        isListJournalsError,
+        isJournalStale,
+        setIsJournalStale,
+        searchJournals,
+        isSearchJournalsError,
+    } = useJournalContext();
     const { isLoading: isLoadingTag, getTags, isGetTagsError, tags } = useTagContext();
+
+    const yearSelection = [2027, 2026, 2025, 2024, 2023, 2022, 2021, 2020];
 
     const getDialog = () => {
         switch (openedDialog) {
@@ -75,7 +86,7 @@ const Journals = () => {
         if (isLoadingJournal || isListJournalsError() || isSearchJournalsError()) return;
         if (openedDialog !== undefined) return;
         if (searchParams === undefined) {
-            listJournals()
+            listJournals(selectedYear)
                 .then((journals) => setJournals(journals))
                 .catch((_) => {});
         } else {
@@ -83,7 +94,18 @@ const Journals = () => {
                 .then((journals) => setJournals(journals))
                 .catch((_) => {});
         }
-    }, [journals, isJournalStale, isLoadingJournal, isListJournalsError, isSearchJournalsError, openedDialog, listJournals, searchJournals, searchParams]);
+    }, [
+        journals,
+        isJournalStale,
+        isLoadingJournal,
+        isListJournalsError,
+        isSearchJournalsError,
+        openedDialog,
+        listJournals,
+        searchJournals,
+        searchParams,
+        selectedYear,
+    ]);
 
     // biome-ignore lint/correctness/useExhaustiveDependencies: <>
     useEffect(() => {
@@ -156,6 +178,24 @@ const Journals = () => {
                     </Menu>
                 </Stack>
                 <Box sx={{ pb: 4 }}>
+                    {searchParams === undefined && (
+                        <Tabs
+                            value={selectedYear}
+                            onChange={(_, newValue: string | null) => {
+                                if (newValue !== null) {
+                                    setSelectedYear(Number(newValue));
+                                    setIsJournalStale(true);
+                                }
+                            }}
+                            variant="scrollable"
+                            scrollButtons
+                            allowScrollButtonsMobile
+                        >
+                            {yearSelection.map((year) => {
+                                return <Tab key={year} value={year} label={year} />;
+                            })}
+                        </Tabs>
+                    )}
                     <Grid container spacing={1}>
                         {getContent()}
                     </Grid>
