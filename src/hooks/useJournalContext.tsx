@@ -1,54 +1,61 @@
 import { useCallback, useContext, useState } from "react";
 import { JournalAPI } from "../apis/JournalAPI";
-import { JournalContext, SetJournalContext } from "../contexts/journal-context";
-import { JOURNAL_SEARCH_PARAMS_DEFAULT, type JournalSearchParams } from "../types/journal";
+import { JournalContext } from "../contexts/journal-context";
+import type { JournalSearchParams } from "../types/journal";
 import useGlobalErrorContext from "./useGlobalErrorContext";
 
 const useJournalContext = () => {
     const journalContext = useContext(JournalContext);
-    const setJournalContext = useContext(SetJournalContext);
-    const { handleAPIError, isError } = useGlobalErrorContext();
+    const { isError, handleAPIErrorThrowing } = useGlobalErrorContext();
 
     const [isLoading, setIsLoading] = useState(false);
 
-    const journals = journalContext.journalList;
-    const searchParams = journalContext.searchParams;
-    const setSearchParams = setJournalContext.setSearchParams;
-    const clearJournalsCache = () => {
-        setJournalContext.setJournalList(undefined);
-        setJournalContext.setSearchParams(JOURNAL_SEARCH_PARAMS_DEFAULT);
-    };
+    const isJournalStale = journalContext.isJournalStale;
+    const setIsJournalStale = journalContext.setIsJournalStale;
 
-    const getJournals = (paramsProp?: JournalSearchParams) => {
+    const listJournals = async (year: number) => {
         setIsLoading(true);
-        const params = paramsProp === undefined ? searchParams : paramsProp;
-        if (params.status === "Default") {
-            JournalAPI.list()
-                .then((res) => {
-                    setJournalContext.setJournalList(res.data);
-                })
-                .catch((e) => handleAPIError(e, "getJournals"))
-                .finally(() => {
-                    setIsLoading(false);
-                });
-        } else {
-            JournalAPI.search({ text: params.text, tag_ids: params.tags.map((tag) => tag.id) })
-                .then((res) => setJournalContext.setJournalList(res.data))
-                .catch(handleAPIError);
-        }
+        return await JournalAPI.list({
+            dateGte: new Date(year, 0, 1, 0, 0, 0, 0),
+            dateLte: new Date(year, 11, 31, 23, 59, 59, 999),
+        })
+            .then((res) => {
+                setIsJournalStale(false);
+                return res.data;
+            })
+            .catch((e) => handleAPIErrorThrowing(e, "listJournals"))
+            .finally(() => {
+                setIsLoading(false);
+            });
     };
-    const isGetJournalsError = useCallback(() => {
-        return isError(null, "getJournals");
+    const isListJournalsError = useCallback(() => {
+        return isError(null, "listJournals");
+    }, [isError]);
+
+    const searchJournals = async (params: JournalSearchParams) => {
+        setIsLoading(true);
+        return await JournalAPI.search({ text: params.text, tag_ids: params.tags.map((tag) => tag.id) })
+            .then((res) => {
+                setIsJournalStale(false);
+                return res.data;
+            })
+            .catch((e) => handleAPIErrorThrowing(e, "searchJournals"))
+            .finally(() => {
+                setIsLoading(false);
+            });
+    };
+    const isSearchJournalsError = useCallback(() => {
+        return isError(null, "searchJournals");
     }, [isError]);
 
     return {
         isLoading,
-        journals,
-        searchParams,
-        setSearchParams,
-        clearJournalsCache,
-        getJournals,
-        isGetJournalsError,
+        isJournalStale,
+        setIsJournalStale,
+        listJournals,
+        isListJournalsError,
+        searchJournals,
+        isSearchJournalsError,
     };
 };
 

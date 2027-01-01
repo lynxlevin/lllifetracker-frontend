@@ -15,7 +15,7 @@ import DialogWithAppBar from "../../../../components/DialogWithAppBar";
 import useDirectionContext from "../../../../hooks/useDirectionContext";
 import useJournalContext from "../../../../hooks/useJournalContext";
 import useTagContext from "../../../../hooks/useTagContext";
-import type { JournalSearchParams } from "../../../../types/journal";
+import type { JournalSearchParams, Journal as JournalType } from "../../../../types/journal";
 import type { Direction } from "../../../../types/my_way";
 import JournalCreateDialog from "../../../Journal/Dialogs/JournalCreateDialog";
 import Journal from "../../../Journal/Journal";
@@ -32,10 +32,11 @@ type DialogType = "Edit" | "Archive" | "Unarchive" | "Delete" | "DoubleCheckDele
 const DirectionDetails = ({ onClose, direction }: DirectionDetailsProps) => {
     const [selectedTab, setSelectedTab] = useState<TabName>("details");
     const [openedDialog, setOpenedDialog] = useState<DialogType>();
+    const [journals, setJournals] = useState<JournalType[]>();
 
     const { archiveDirection, unarchiveDirection, deleteDirection } = useDirectionContext();
     const { tags: tagsMaster, getTags, isGetTagsError, isLoading: isLoadingTags } = useTagContext();
-    const { journals, setSearchParams, getJournals, isGetJournalsError } = useJournalContext();
+    const { searchJournals, isSearchJournalsError, isJournalStale, isLoading: isLoadingJournals } = useJournalContext();
 
     const tags = useMemo(() => {
         if (tagsMaster === undefined) return [];
@@ -199,14 +200,14 @@ const DirectionDetails = ({ onClose, direction }: DirectionDetailsProps) => {
         if (tagsMaster !== undefined || isLoadingTags) return;
         getTags();
     }, [tagsMaster, isGetTagsError]);
-    // biome-ignore lint/correctness/useExhaustiveDependencies: <>
     useEffect(() => {
-        if (isGetJournalsError()) return;
-        if (tags.length === 0) return;
-        const params: JournalSearchParams = { text: undefined, tags, status: "MyWay" };
-        setSearchParams(params);
-        getJournals(params);
-    }, [direction, tags, isGetJournalsError]);
+        if (journals !== undefined && !isJournalStale) return;
+        if (tags.length === 0 || isLoadingJournals || isSearchJournalsError()) return;
+        const params: JournalSearchParams = { text: undefined, tags };
+        searchJournals(params)
+            .then((journals) => setJournals(journals))
+            .catch((_) => {});
+    }, [tags, isLoadingJournals, isSearchJournalsError, journals, isJournalStale, searchJournals]);
     return (
         <DialogWithAppBar
             onClose={onClose}

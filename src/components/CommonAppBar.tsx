@@ -14,9 +14,9 @@ const CommonAppBar = ({ breadCrumbAction }: { breadCrumbAction?: () => void }) =
     const { clearAmbitionsCache } = useAmbitionContext();
     const { clearDirectionsCache } = useDirectionContext();
     const { clearActionsCache } = useActionContext();
-    const { clearJournalsCache } = useJournalContext();
     const { clearTagsCache } = useTagContext();
     const { clearActionTracksCache, clearAggregationCache } = useActionTrackContext();
+    const { setIsJournalStale } = useJournalContext();
     const { clearUserCache } = useUserContext();
     const { clearGlobalErrorsCache } = useGlobalErrorContext();
 
@@ -28,10 +28,10 @@ const CommonAppBar = ({ breadCrumbAction }: { breadCrumbAction?: () => void }) =
         clearAggregationCache();
         clearAmbitionsCache();
         clearDirectionsCache();
-        clearJournalsCache();
         clearTagsCache();
         clearUserCache();
         clearGlobalErrorsCache();
+        setIsJournalStale(true);
     };
 
     return (

@@ -8,7 +8,6 @@ import useActionTrackContext from "./useActionTrackContext";
 import useAmbitionContext from "./useAmbitionContext";
 import useDirectionContext from "./useDirectionContext";
 import useGlobalErrorContext from "./useGlobalErrorContext";
-import useJournalContext from "./useJournalContext";
 import useTagContext from "./useTagContext";
 
 const useUserContext = () => {
@@ -21,7 +20,6 @@ const useUserContext = () => {
     const { clearAmbitionsCache } = useAmbitionContext();
     const { clearDirectionsCache } = useDirectionContext();
     const { clearTagsCache } = useTagContext();
-    const { clearJournalsCache } = useJournalContext();
     const { handleAPIError, isError } = useGlobalErrorContext();
 
     const user = userContext.user;
@@ -49,7 +47,6 @@ const useUserContext = () => {
                 clearAggregationCache();
                 clearAmbitionsCache();
                 clearDirectionsCache();
-                clearJournalsCache();
                 clearTagsCache();
                 clearUserCache();
                 navigate("/login");

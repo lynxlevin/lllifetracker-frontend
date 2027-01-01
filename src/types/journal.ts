@@ -40,11 +40,4 @@ export interface ThinkingNote {
 export interface JournalSearchParams {
     text?: string;
     tags: Tag[];
-    status: SearchStatus;
 }
-export const JOURNAL_SEARCH_PARAMS_DEFAULT = {
-    text: undefined,
-    tags: [],
-    status: "Default" as SearchStatus,
-};
-type SearchStatus = "Default" | "MyWay" | "Search";
