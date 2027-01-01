@@ -38,7 +38,12 @@ const Journals = () => {
     } = useJournalContext();
     const { isLoading: isLoadingTag, getTags, isGetTagsError, tags } = useTagContext();
 
-    const yearSelection = [2027, 2026, 2025, 2024, 2023, 2022, 2021, 2020];
+    // TODO: fetch this from backend
+    const journalStart = 2022;
+    const yearSelection = [new Date().getFullYear()];
+    while (yearSelection.slice(-1)[0] !== journalStart) {
+        yearSelection.push(yearSelection.slice(-1)[0] - 1);
+    }
 
     const getDialog = () => {
         switch (openedDialog) {
