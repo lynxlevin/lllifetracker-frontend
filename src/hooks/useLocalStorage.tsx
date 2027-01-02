@@ -10,11 +10,9 @@ const defaultAmbitionsDisplayMode: AmbitionsDisplayMode = {
 };
 
 export interface DirectionsDisplayMode {
-    item: "Full" | "TitleOnly";
     archivedItems: "Show" | "Hide";
 }
 const defaultDirectionsDisplayMode: DirectionsDisplayMode = {
-    item: "Full",
     archivedItems: "Hide",
 };
 

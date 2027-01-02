@@ -1,3 +1,5 @@
+export type MyWayDisplayType = "Full" | "TitleOnly";
+
 export interface Ambition {
     id: string;
     name: string;
@@ -13,6 +15,7 @@ export interface Direction {
     description: string | null;
     category_id: string | null;
     archived: boolean;
+    display_type: MyWayDisplayType;
     created_at: string;
     updated_at: string;
 }

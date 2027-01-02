@@ -1,5 +1,5 @@
 import type { AxiosResponse } from "axios";
-import type { Direction } from "../types/my_way";
+import type { Direction, MyWayDisplayType } from "../types/my_way";
 import client from "./axios";
 
 interface DirectionProps {
@@ -20,6 +20,9 @@ export const DirectionAPI = {
     },
     update: async (id: string, props: DirectionProps): Promise<AxiosResponse<Direction>> => {
         return await client.put(`${DirectionAPI.BASE_URL}/${id}`, props);
+    },
+    updateDisplayType: async (id: string, displayType: MyWayDisplayType): Promise<AxiosResponse<Direction>> => {
+        return await client.put(`${DirectionAPI.BASE_URL}/${id}/display_type`, { display_type: displayType });
     },
     delete: async (id: string): Promise<AxiosResponse> => {
         return await client.delete(`${DirectionAPI.BASE_URL}/${id}`);

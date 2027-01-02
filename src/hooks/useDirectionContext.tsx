@@ -1,8 +1,16 @@
 import { useCallback, useContext, useState } from "react";
 import { DirectionAPI } from "../apis/DirectionAPI";
 import { DirectionContext, SetDirectionContext } from "../contexts/direction-context";
+import type { MyWayDisplayType } from "../types/my_way";
 import useGlobalErrorContext from "./useGlobalErrorContext";
 import useTagContext from "./useTagContext";
+
+class DirectionsUndefinedError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = "DirectionsUndefinedError";
+    }
+}
 
 const useDirectionContext = () => {
     const directionContext = useContext(DirectionContext);
@@ -46,8 +54,27 @@ const useDirectionContext = () => {
 
     const updateDirection = async (id: string, name: string, description: string | null, category_id: string | null) => {
         await DirectionAPI.update(id, { name, description, category_id })
-            .then((res) => {
+            .then((_) => {
                 getDirections();
+            })
+            .catch(handleAPIErrorThrowing);
+    };
+
+    const updateDirectionDisplayType = async (id: string, displayType: MyWayDisplayType) => {
+        await DirectionAPI.updateDisplayType(id, displayType)
+            .then((_) => {
+                try {
+                    setDirectionContext.setDirectionList((prev) => {
+                        if (prev === undefined) throw new DirectionsUndefinedError("prev is undefined.");
+                        const toBe = [...prev!];
+                        const target = toBe.find((direction) => direction.id === id);
+                        if (target === undefined) throw new DirectionsUndefinedError("prev is undefined.");
+                        target.display_type = displayType;
+                        return toBe;
+                    });
+                } catch (e: unknown) {
+                    if (e instanceof DirectionsUndefinedError) getDirections();
+                }
             })
             .catch(handleAPIErrorThrowing);
     };
@@ -91,6 +118,7 @@ const useDirectionContext = () => {
         isGetDirectionsError,
         createDirection,
         updateDirection,
+        updateDirectionDisplayType,
         deleteDirection,
         archiveDirection,
         unarchiveDirection,

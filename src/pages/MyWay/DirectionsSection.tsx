@@ -6,12 +6,11 @@ import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import InventoryIcon from "@mui/icons-material/Inventory";
 import MenuIcon from "@mui/icons-material/Menu";
-import NotesIcon from "@mui/icons-material/Notes";
-import ShortTextIcon from "@mui/icons-material/ShortText";
+import PendingIcon from "@mui/icons-material/Pending";
 import SortIcon from "@mui/icons-material/Sort";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
-import { Button, CircularProgress, Divider, Grow, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Paper, Stack, Typography } from "@mui/material";
+import { Button, CircularProgress, Grow, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Paper, Stack, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 import { TransitionGroup } from "react-transition-group";
 import ConfirmationDialog from "../../components/ConfirmationDialog";
@@ -19,7 +18,7 @@ import { DirectionIcon } from "../../components/CustomIcons";
 import useDirectionCategoryContext from "../../hooks/useDirectionCategoryContext";
 import useDirectionContext from "../../hooks/useDirectionContext";
 import useHorizontalSwipe from "../../hooks/useHorizontalSwipe";
-import useLocalStorage, { type DirectionsDisplayMode } from "../../hooks/useLocalStorage";
+import useLocalStorage from "../../hooks/useLocalStorage";
 import type { Direction } from "../../types/my_way";
 import DirectionCategoryDialog from "./dialogs/directions/DirectionCategoryDialog";
 import DirectionCategoryListDialog from "./dialogs/directions/DirectionCategoryListDialog";
@@ -51,7 +50,7 @@ const DirectionsSection = () => {
         return filteredDirections.map((direction) => {
             const isFirstOfCategory = lastCategoryId !== direction.category_id;
             lastCategoryId = direction.category_id;
-            return <DirectionItem key={direction.id} direction={direction} displayMode={directionsDisplayMode} isFirstOfCategory={isFirstOfCategory} />;
+            return <DirectionItem key={direction.id} direction={direction} isFirstOfCategory={isFirstOfCategory} />;
         });
     };
 
@@ -146,34 +145,6 @@ const DirectionsSection = () => {
                             </ListItemIcon>
                             <ListItemText>カテゴリー</ListItemText>
                         </MenuItem>
-                        <Divider />
-                        <Typography variant="body2" textAlign="center" color="grey">
-                            表示オプション
-                        </Typography>
-                        <MenuItem
-                            onClick={() => {
-                                setDirectionsDisplayMode({ ...directionsDisplayMode, item: "TitleOnly" });
-                                setMenuAnchor(null);
-                            }}
-                            disabled={directionsDisplayMode.item === "TitleOnly"}
-                        >
-                            <ListItemIcon>
-                                <ShortTextIcon />
-                            </ListItemIcon>
-                            <ListItemText>名前だけ表示</ListItemText>
-                        </MenuItem>
-                        <MenuItem
-                            onClick={() => {
-                                setDirectionsDisplayMode({ ...directionsDisplayMode, item: "Full" });
-                                setMenuAnchor(null);
-                            }}
-                            disabled={directionsDisplayMode.item === "Full"}
-                        >
-                            <ListItemIcon>
-                                <NotesIcon />
-                            </ListItemIcon>
-                            <ListItemText>詳細も表示</ListItemText>
-                        </MenuItem>
                     </Menu>
                 </Stack>
             </Stack>
@@ -189,20 +160,12 @@ const DirectionsSection = () => {
     );
 };
 
-const DirectionItem = ({
-    direction,
-    displayMode,
-    isFirstOfCategory,
-}: {
-    direction: Direction;
-    displayMode: DirectionsDisplayMode;
-    isFirstOfCategory: boolean;
-}) => {
-    const { archiveDirection, unarchiveDirection, deleteDirection } = useDirectionContext();
+const DirectionItem = ({ direction, isFirstOfCategory }: { direction: Direction; isFirstOfCategory: boolean }) => {
+    const { archiveDirection, unarchiveDirection, deleteDirection, updateDirectionDisplayType } = useDirectionContext();
     const { categoryMap } = useDirectionCategoryContext();
     const { swipedLeft, swipedRight, cancelSwipe, HorizontalSwipeBox } = useHorizontalSwipe();
     const [openedDialog, setOpenedDialog] = useState<"Details" | "Create" | "Delete" | "DoubleCheckDelete">();
-    const [showAll, setShowAll] = useState(false);
+    const [isUpdatingDisplayType, setIsUpdatingDisplayType] = useState(false);
 
     const category = categoryMap.get(direction.category_id);
 
@@ -245,10 +208,6 @@ const DirectionItem = ({
                 );
         }
     };
-
-    useEffect(() => {
-        setShowAll(displayMode.item === "Full");
-    }, [displayMode.item]);
 
     return (
         <>
@@ -304,20 +263,24 @@ const DirectionItem = ({
                             <Typography variant="body1" sx={{ textShadow: "lightgrey 0.4px 0.4px 0.5px" }}>
                                 {direction.name}
                             </Typography>
-                            {displayMode.item === "TitleOnly" && direction.description !== null && (
+                            {direction.description !== null && (
                                 <IconButton
                                     size="small"
                                     sx={{ p: 0 }}
+                                    disabled={isUpdatingDisplayType}
                                     onClick={(e) => {
                                         e.stopPropagation();
-                                        setShowAll((prev) => !prev);
+                                        setIsUpdatingDisplayType(true);
+                                        updateDirectionDisplayType(direction.id, direction.display_type === "Full" ? "TitleOnly" : "Full")
+                                            .catch((_) => {})
+                                            .finally(() => setIsUpdatingDisplayType(false));
                                     }}
                                 >
-                                    {showAll ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+                                    {isUpdatingDisplayType ? <PendingIcon /> : direction.display_type === "Full" ? <ExpandLessIcon /> : <ExpandMoreIcon />}
                                 </IconButton>
                             )}
                         </Stack>
-                        {showAll && (
+                        {direction.display_type === "Full" && (
                             <Typography variant="body2" sx={{ whiteSpace: "pre-wrap", fontWeight: 100 }}>
                                 {direction.description}
                             </Typography>
